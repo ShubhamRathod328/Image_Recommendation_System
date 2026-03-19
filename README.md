@@ -119,8 +119,8 @@ Results displayed in UI with similarity %
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/shubhamRathod328/fashion-recommender.git
-cd fashion-recommender
+git clone https://github.com/ShubhamRathod328/Image_Recommendation_System
+cd Image_Recommendation_System
 ```
 
 ### 2. Create & activate virtual environment
@@ -191,114 +191,3 @@ python app.py
 ```
 http://localhost:5000
 ```
-
----
-
-## 📡 API Reference
-
-### `POST /recommend`
-Upload an image and get top-5 recommendations.
-
-**Request:** `multipart/form-data`
-| Field | Type | Description |
-|---|---|---|
-| `file` | image | JPG, PNG, or WEBP file (max 16MB) |
-
-**Response:**
-```json
-{
-  "uploaded_image": "/static/uploads/shirt.jpg",
-  "total_searched": 100,
-  "recommendations": [
-    {
-      "rank": 1,
-      "image_url": "/dataset/images/similar_shirt.jpg",
-      "filename": "similar_shirt.jpg",
-      "similarity": 94.72
-    },
-    ...
-  ]
-}
-```
-
-### `GET /status`
-Health check endpoint.
-
-```json
-{
-  "status": "running",
-  "dataset_loaded": true,
-  "num_images": 100,
-  "top_k": 5,
-  "model": "ResNet50 (ImageNet)"
-}
-```
-
----
-
-## 🔧 Configuration
-
-Edit these values at the top of `app.py`:
-
-| Variable | Default | Description |
-|---|---|---|
-| `TOP_K` | `5` | Number of recommendations returned |
-| `MAX_CONTENT_LENGTH` | `16 MB` | Maximum upload file size |
-
----
-
-## 🐛 Troubleshooting
-
-| Problem | Solution |
-|---|---|
-| `ModuleNotFoundError: numpy` | Run `pip install numpy` with venv active |
-| `Feature files not found` | Run `python extract_features.py` first |
-| `No images found` | Add `.jpg` / `.png` files to `dataset/images/` |
-| Port 5000 already in use | Change `port=5000` to `port=5001` in `app.py` |
-| TensorFlow install fails | Try `pip install tensorflow-cpu` |
-| Slow first load | Normal — ResNet50 loads once, all future requests are fast |
-
----
-
-## 📦 Requirements
-
-```
-flask>=3.0.0
-tensorflow>=2.15.0
-scikit-learn>=1.4.0
-numpy>=1.26.0
-Pillow>=10.2.0
-tqdm>=4.66.0
-werkzeug>=3.0.0
-```
-
----
-
-## 🗺️ Roadmap
-
-- [ ] Add FAISS for faster similarity search on large datasets (10,000+ images)
-- [ ] Category filtering (shirts only, shoes only, etc.)
-- [ ] Batch upload support
-- [ ] Docker support for one-command deployment
-- [ ] Fine-tune ResNet50 on fashion-specific dataset
-
----
-
-## 📄 License
-
-This project is licensed under the **MIT License** — free to use, modify, and distribute.
-
----
-
-## 🙏 Acknowledgements
-
-- [ResNet50](https://arxiv.org/abs/1512.03385) — He et al., 2015
-- [Keras Applications](https://keras.io/api/applications/) — Pretrained model weights
-- [scikit-learn](https://scikit-learn.org/) — Cosine similarity implementation
-- [Fashion Product Images Dataset](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-dataset) — Kaggle
-
----
-
-<div align="center">
-  Made with ❤️ using Flask + TensorFlow + ResNet50
-</div>
