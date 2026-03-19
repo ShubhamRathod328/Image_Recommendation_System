@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VISAGE — Fashion AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Tokens ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:       #0d0d0d;
+      --paper:     #f5f0e8;
+      --cream:     #ede8db;
+      --accent:    #c8a96e;
+      --accent2:   #8b6f47;
+      --muted:     #8a8070;
+      --white:     #ffffff;
+      --error:     #c0392b;
+      --card-bg:   #faf7f2;
+      --shadow:    0 8px 40px rgba(13,13,13,0.10);
+      --radius:    4px;
+      --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Background Texture ─────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 20% 20%, rgba(200,169,110,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 80%, rgba(139,111,71,0.06) 0%, transparent 60%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── Header ─────────────────────────────────────── */
+    header {
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 28px 60px;
+      border-bottom: 1px solid rgba(200,169,110,0.25);
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.9rem; font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+    }
+    .logo span { color: var(--accent); }
+
+    .tagline {
+      font-size: 0.72rem; letter-spacing: 0.25em;
+      text-transform: uppercase; color: var(--muted);
+    }
+
+    /* ── Main Layout ─────────────────────────────────── */
+    main {
+      position: relative; z-index: 1;
+      max-width: 1200px; margin: 0 auto;
+      padding: 60px 40px 100px;
+    }
+
+    /* ── Hero ────────────────────────────────────────── */
+    .hero {
+      text-align: center; margin-bottom: 64px;
+      animation: fadeUp 0.7s ease both;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.68rem; letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      line-height: 1.15; font-weight: 400;
+      color: var(--ink); margin-bottom: 20px;
+    }
+
+    .hero h1 em { font-style: italic; color: var(--accent2); }
+
+    .hero p {
+      font-size: 1rem; color: var(--muted); max-width: 480px;
+      margin: 0 auto; line-height: 1.7;
+    }
+
+    /* ── Upload Card ──────────────────────────────────── */
+    .upload-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(200,169,110,0.3);
+      border-radius: 12px;
+      padding: 48px 40px;
+      max-width: 640px; margin: 0 auto 64px;
+      box-shadow: var(--shadow);
+      animation: fadeUp 0.7s 0.15s ease both;
+    }
+
+    /* Drop Zone */
+    .drop-zone {
+      border: 2px dashed rgba(200,169,110,0.5);
+      border-radius: 8px;
+      padding: 56px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+      background: transparent;
+    }
+
+    .drop-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(200,169,110,0.06);
+      transform: scale(1.01);
+    }
+
+    .drop-zone input[type="file"] {
+      position: absolute; inset: 0;
+      opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+
+    .drop-icon {
+      width: 56px; height: 56px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 50%; margin: 0 auto 20px;
+      display: flex; align-items: center; justify-content: center;
+      transition: var(--transition);
+    }
+    .drop-zone:hover .drop-icon { transform: translateY(-4px); }
+
+    .drop-icon svg { width: 24px; height: 24px; stroke: white; fill: none; stroke-width: 2; }
+
+    .drop-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem; margin-bottom: 8px; color: var(--ink);
+    }
+    .drop-sub { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+    .drop-sub strong { color: var(--accent); }
+
+    /* Preview */
+    #preview-wrap {
+      display: none; margin-top: 24px;
+      border-radius: 8px; overflow: hidden;
+      border: 1px solid rgba(200,169,110,0.25);
+      position: relative;
+    }
+    #preview-wrap img {
+      width: 100%; max-height: 280px;
+      object-fit: cover; display: block;
+    }
+    .preview-badge {
+      position: absolute; top: 12px; right: 12px;
+      background: rgba(13,13,13,0.7); backdrop-filter: blur(6px);
+      color: white; font-size: 0.7rem; letter-spacing: 0.15em;
+      text-transform: uppercase; padding: 4px 10px; border-radius: 20px;
+    }
+
+    /* Submit */
+    .btn-analyze {
+      display: block; width: 100%;
+      margin-top: 24px;
+      padding: 16px 32px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      color: white; font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem; font-weight: 500;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      border: none; border-radius: var(--radius);
+      cursor: pointer; transition: var(--transition);
+      position: relative; overflow: hidden;
+    }
+    .btn-analyze:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(200,169,110,0.4); }
+    .btn-analyze:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ── Spinner ──────────────────────────────────────── */
+    #spinner {
+      display: none; text-align: center; padding: 48px 0;
+      animation: fadeIn 0.3s ease;
+    }
+    .spinner-ring {
+      width: 52px; height: 52px;
+      border: 3px solid rgba(200,169,110,0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin: 0 auto 20px;
+    }
+    .spinner-label {
+      font-size: 0.78rem; letter-spacing: 0.25em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .spinner-dots::after {
+      content: '';
+      animation: dots 1.4s steps(4, end) infinite;
+    }
+    @keyframes dots {
+      0%   { content: ''; }
+      25%  { content: '.'; }
+      50%  { content: '..'; }
+      75%  { content: '...'; }
+      100% { content: ''; }
+    }
+
+    /* ── Error ────────────────────────────────────────── */
+    #error-box {
+      display: none;
+      background: #fdf2f2; border: 1px solid rgba(192,57,43,0.2);
+      border-radius: 8px; padding: 16px 20px;
+      color: var(--error); font-size: 0.88rem;
+      margin-bottom: 32px; animation: fadeUp 0.3s ease;
+    }
+
+    /* ── Results ──────────────────────────────────────── */
+    #results { display: none; animation: fadeUp 0.5s ease; }
+
+    .results-header {
+      display: flex; align-items: baseline; gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .results-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.9rem; font-weight: 400;
+    }
+
+    .results-header h2 em { font-style: italic; color: var(--accent2); }
+
+    .results-count {
+      font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--muted); padding: 4px 12px;
+      border: 1px solid rgba(138,128,112,0.3); border-radius: 20px;
+    }
+
+    /* Grid */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 24px;
+    }
+
+    .result-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(200,169,110,0.2);
+      border-radius: 10px; overflow: hidden;
+      box-shadow: 0 2px 12px rgba(13,13,13,0.06);
+      transition: var(--transition);
+      animation: fadeUp 0.5s ease both;
+    }
+    .result-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 32px rgba(13,13,13,0.12);
+      border-color: var(--accent);
+    }
+
+    .result-img-wrap {
+      position: relative; overflow: hidden;
+      aspect-ratio: 3/4; background: var(--cream);
+    }
+    .result-img-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+      transition: transform 0.5s ease;
+    }
+    .result-card:hover .result-img-wrap img { transform: scale(1.06); }
+
+    .sim-badge {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(13,13,13,0.75); backdrop-filter: blur(6px);
+      color: white; font-size: 0.68rem; font-weight: 500;
+      letter-spacing: 0.1em; padding: 4px 10px; border-radius: 20px;
+    }
+
+    .result-meta {
+      padding: 14px 16px;
+    }
+    .result-name {
+      font-size: 0.78rem; color: var(--ink);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-bottom: 8px;
+    }
+
+    /* Similarity bar */
+    .sim-bar-wrap {
+      height: 3px; background: var(--cream); border-radius: 2px; overflow: hidden;
+    }
+    .sim-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 2px;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sim-label {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 6px;
+    }
+    .sim-text { font-size: 0.68rem; color: var(--muted); }
+    .sim-pct  { font-size: 0.72rem; font-weight: 500; color: var(--accent2); }
+
+    /* Uploaded image context */
+    .uploaded-context {
+      display: flex; align-items: center; gap: 20px;
+      background: var(--card-bg); border: 1px solid rgba(200,169,110,0.2);
+      border-radius: 10px; padding: 20px; margin-bottom: 40px;
+    }
+    .uploaded-context img {
+      width: 80px; height: 80px; object-fit: cover;
+      border-radius: 6px; flex-shrink: 0;
+    }
+    .uploaded-context-text h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem; margin-bottom: 4px;
+    }
+    .uploaded-context-text p {
+      font-size: 0.78rem; color: var(--muted);
+    }
+
+    /* ── Animations ──────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ── Footer ──────────────────────────────────────── */
+    footer {
+      position: relative; z-index: 1;
+      text-align: center; padding: 32px;
+      border-top: 1px solid rgba(200,169,110,0.15);
+      font-size: 0.72rem; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--muted);
+    }
+
+    /* ── Responsive ──────────────────────────────────── */
+    @media (max-width: 640px) {
+      header { padding: 20px 24px; }
+      .tagline { display: none; }
+      main { padding: 40px 20px 80px; }
+      .upload-card { padding: 32px 20px; }
+      .results-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ─────────────────────────────────── -->
+<header>
+  <div class="logo">V<span>I</span>SAGE</div>
+  <div class="tagline">AI-Powered Fashion Discovery</div>
+</header>
+
+<!-- ── Main ───────────────────────────────────── -->
+<main>
+
+  <!-- Hero -->
+  <section class="hero">
+    <p class="hero-eyebrow">Deep Learning · Computer Vision</p>
+    <h1>Find Your <em>Perfect</em><br>Style Match</h1>
+    <p>Upload any fashion item and our ResNet50-powered engine will surface the five most visually similar pieces from our curated collection.</p>
+  </section>
+
+  <!-- Upload Card -->
+  <div class="upload-card">
+    <div class="drop-zone" id="drop-zone">
+      <input type="file" id="file-input" accept="image/*" />
+      <div class="drop-icon">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <div class="drop-title">Drop your fashion image here</div>
+      <div class="drop-sub">or <strong>click to browse</strong> — JPG, PNG, WEBP up to 16 MB</div>
+    </div>
+
+    <div id="preview-wrap">
+      <img id="preview-img" src="" alt="Preview" />
+      <span class="preview-badge">Ready to analyse</span>
+    </div>
+
+    <button class="btn-analyze" id="analyze-btn" disabled>
+      Analyse &amp; Recommend
+    </button>
+  </div>
+
+  <!-- Error -->
+  <div id="error-box"></div>
+
+  <!-- Spinner -->
+  <div id="spinner">
+    <div class="spinner-ring"></div>
+    <div class="spinner-label">Analysing image<span class="spinner-dots"></span></div>
+  </div>
+
+  <!-- Results -->
+  <section id="results">
+    <div class="uploaded-context" id="uploaded-context"></div>
+    <div class="results-header">
+      <h2>Top <em>Matches</em></h2>
+      <span class="results-count" id="results-count">5 results</span>
+    </div>
+    <div class="results-grid" id="results-grid"></div>
+  </section>
+
+</main>
+
+<!-- ── Footer ─────────────────────────────────── -->
+<footer>
+  VISAGE &nbsp;·&nbsp; Fashion AI &nbsp;·&nbsp; Powered by ResNet50 + Cosine Similarity
+</footer>
+
+<!-- ── JavaScript ──────────────────────────────── -->
+<script>
+  const dropZone   = document.getElementById('drop-zone');
+  const fileInput  = document.getElementById('file-input');
+  const previewWrap = document.getElementById('preview-wrap');
+  const previewImg = document.getElementById('preview-img');
+  const analyzeBtn = document.getElementById('analyze-btn');
+  const spinner    = document.getElementById('spinner');
+  const errorBox   = document.getElementById('error-box');
+  const results    = document.getElementById('results');
+  const grid       = document.getElementById('results-grid');
+  const countLabel = document.getElementById('results-count');
+  const ctxBox     = document.getElementById('uploaded-context');
+
+  let selectedFile = null;
+
+  // ── Drag-and-Drop Events ──────────────────────
+  dropZone.addEventListener('dragover', e => {
+    e.preventDefault();
+    dropZone.classList.add('dragover');
+  });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (file) handleFile(file);
+  });
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files[0]) handleFile(fileInput.files[0]);
+  });
+
+  // ── Handle Selected File ──────────────────────
+  function handleFile(file) {
+    if (!file.type.startsWith('image/')) {
+      showError('Please select a valid image file (JPG, PNG, WEBP).');
+      return;
+    }
+    selectedFile = file;
+    const reader = new FileReader();
+    reader.onload = e => {
+      previewImg.src = e.target.result;
+      previewWrap.style.display = 'block';
+      analyzeBtn.disabled = false;
+      hideError();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ── Submit ────────────────────────────────────
+  analyzeBtn.addEventListener('click', async () => {
+    if (!selectedFile) return;
+
+    // Reset UI
+    hideError();
+    results.style.display = 'none';
+    spinner.style.display = 'block';
+    analyzeBtn.disabled = true;
+
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+
+    try {
+      const res  = await fetch('/recommend', { method: 'POST', body: formData });
+      const data = await res.json();
+
+      spinner.style.display = 'none';
+
+      if (!res.ok) {
+        showError(data.error || 'Something went wrong.');
+        analyzeBtn.disabled = false;
+        return;
+      }
+
+      renderResults(data);
+      analyzeBtn.disabled = false;
+
+    } catch (err) {
+      spinner.style.display = 'none';
+      showError('Network error — please check that the server is running.');
+      analyzeBtn.disabled = false;
+    }
+  });
+
+  // ── Render Results ────────────────────────────
+  function renderResults(data) {
+    // Uploaded image context bar
+    ctxBox.innerHTML = `
+      <img src="${data.uploaded_image}" alt="Your upload" />
+      <div class="uploaded-context-text">
+        <h4>Your Upload</h4>
+        <p>Comparing against ${data.recommendations.length} closest matches in the dataset.</p>
+      </div>`;
+
+    // Count label
+    countLabel.textContent = `${data.recommendations.length} result${data.recommendations.length !== 1 ? 's' : ''}`;
+
+    // Cards
+    grid.innerHTML = '';
+    data.recommendations.forEach((item, i) => {
+      const card = document.createElement('div');
+      card.className = 'result-card';
+      card.style.animationDelay = `${i * 0.08}s`;
+      card.innerHTML = `
+        <div class="result-img-wrap">
+          <img src="${item.image_url}" alt="${item.filename}"
+               onerror="this.src='https://placehold.co/300x400/ede8db/8a8070?text=No+Image'" />
+          <span class="sim-badge">#${i + 1}</span>
+        </div>
+        <div class="result-meta">
+          <div class="result-name" title="${item.filename}">${item.filename}</div>
+          <div class="sim-bar-wrap">
+            <div class="sim-bar" style="width: 0%" data-width="${item.similarity}%"></div>
+          </div>
+          <div class="sim-label">
+            <span class="sim-text">Similarity</span>
+            <span class="sim-pct">${item.similarity}%</span>
+          </div>
+        </div>`;
+      grid.appendChild(card);
+    });
+
+    results.style.display = 'block';
+    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    // Animate similarity bars after a short delay
+    requestAnimationFrame(() => {
+      document.querySelectorAll('.sim-bar').forEach(bar => {
+        setTimeout(() => { bar.style.width = bar.dataset.width; }, 200);
+      });
+    });
+  }
+
+  // ── Error Helpers ─────────────────────────────
+  function showError(msg) {
+    errorBox.textContent = `⚠ ${msg}`;
+    errorBox.style.display = 'block';
+  }
+  function hideError() {
+    errorBox.style.display = 'none';
+    errorBox.textContent = '';
+  }
+</script>
+</body>
+</html>
